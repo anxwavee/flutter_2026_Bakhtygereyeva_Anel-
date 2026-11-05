@@ -9,10 +9,11 @@
 
 ## Level 3: Provider errors
 - Loud (context.watch in onPressed):
-  "Tried to listen to a value exposed with provider, from outside of the
-  widget tree. ..." (paste the full text from the console)
+-EXCEPTION CAUGHT BY GESTURE-
+  The following assertion was thrown while handling a gesture:
+  Tried to listen to a value exposed with provider, from outside of the widget tree.
 - Silent (context.read in the badge's build): no error, the app runs,
-  but the badge stays at 0 forever — nothing subscribed to the Cart.
+  but the badge stays at 0 forever - nothing subscribed to the Cart
 
 ## Level 4: Badge rebuilds, 3 presses on +
 - With context.watch<Cart>(): 3 "badge build"
