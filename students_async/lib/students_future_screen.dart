@@ -34,7 +34,7 @@ class _StudentsFutureScreenState extends State<StudentsFutureScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Students — FutureBuilder'),
+        title: const Text('Students - FutureBuilder'),
         actions: [
           Switch(
             value: _compact,
