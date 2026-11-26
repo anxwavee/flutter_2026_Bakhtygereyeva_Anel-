@@ -11,6 +11,7 @@ class UsersModel extends ChangeNotifier {
 
   List<User> items = const [];
   ApiException? error;
+  bool fromCache = false;
   bool loading = false;
   bool saving = false;
 
@@ -20,7 +21,9 @@ class UsersModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      items = await _repo.getAll();
+      final r = await _repo.getAll();
+      items = r.items;
+      fromCache = r.fromCache;
     } on ApiException catch (e) {
       error = e;
     } finally {

@@ -3,16 +3,32 @@ import 'dart:convert';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import 'user.dart';
+import 'users_cache.dart';
+
+typedef UsersResult = ({List<User> items, bool fromCache});
 
 class UserRepository {
-  const UserRepository(this._api);
+  const UserRepository(this._api, this._cache);
 
   final ApiClient _api;
+  final UsersCache _cache;
 
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.https(_api.host, path, query);
 
-  Future<List<User>> getAll() async {
+  Future<UsersResult> getAll() async {
+    try {
+      final fresh = await _fetch();
+      await _cache.save(fresh);
+      return (items: fresh, fromCache: false);
+    } on NoConnectionException {
+      final saved = await _cache.load();
+      if (saved == null) rethrow;
+      return (items: saved, fromCache: true);
+    }
+  }
+
+  Future<List<User>> _fetch() async {
     final data = await _api.get(_uri('/users'));
     return _parse('users', () {
       return (data as List)

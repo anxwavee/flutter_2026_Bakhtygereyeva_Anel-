@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../settings/settings_model.dart';
+import '../settings/settings_screen.dart';
 import 'new_user_screen.dart';
 import 'user.dart';
 import 'user_detail_screen.dart';
@@ -13,9 +15,27 @@ class UsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = context.watch<UsersModel>();
+    final city = context.watch<SettingsModel>().city;
+    final shown = city == null
+        ? m.items
+        : [
+            for (final u in m.items)
+              if (u.address.city == city) u,
+          ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Users')),
+      appBar: AppBar(
+        title: Text(city == null ? 'Users' : 'Users · $city'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.of(
           context,
@@ -25,7 +45,15 @@ class UsersScreen extends StatelessWidget {
       body: m.loading && m.items.isEmpty
           ? const LoadingView()
           : switch (m.error) {
-              null => UserList(users: m.items, onRefresh: m.load),
+              null => Column(
+                children: [
+                  if (m.fromCache)
+                    StaleBanner(onRetry: m.loading ? null : m.load),
+                  Expanded(
+                    child: UserList(users: shown, onRefresh: m.load),
+                  ),
+                ],
+              ),
               NoConnectionException() => StatusView(
                 icon: Icons.wifi_off,
                 message: 'No internet connection',
@@ -93,6 +121,21 @@ class StatusView extends StatelessWidget {
   }
 }
 
+class StaleBanner extends StatelessWidget {
+  const StaleBanner({super.key, required this.onRetry});
+
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialBanner(
+      leading: const Icon(Icons.cloud_off),
+      content: const Text('Saved data · no connection'),
+      actions: [TextButton(onPressed: onRetry, child: const Text('Retry'))],
+    );
+  }
+}
+
 class UserList extends StatelessWidget {
   const UserList({super.key, required this.users, required this.onRefresh});
 
@@ -101,6 +144,20 @@ class UserList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (users.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: Text('No users here')),
+            ),
+          ],
+        ),
+      );
+    }
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.separated(

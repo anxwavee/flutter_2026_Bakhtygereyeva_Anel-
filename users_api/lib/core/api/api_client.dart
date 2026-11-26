@@ -6,29 +6,40 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(this._client, {this.host = 'jsonplaceholder.typicode.com'});
+  ApiClient(
+    this._client,
+    this._store, {
+    this.host = 'jsonplaceholder.typicode.com',
+  });
 
   final http.Client _client;
+  final SecureStore _store;
   final String host;
 
   static const _timeout = Duration(seconds: 10);
 
-  Map<String, String> get _headers => const {'Accept': 'application/json'};
+  Future<Map<String, String>> _headers() async => {
+    'Accept': 'application/json',
+    if (await _store.readToken() case final t?) 'Authorization': 'Bearer $t',
+  };
 
   Future<dynamic> get(Uri uri) async {
-    final r = await _send(() => _client.get(uri, headers: _headers));
+    final headers = await _headers();
+    final r = await _send(() => _client.get(uri, headers: headers));
     _check(r);
     return _decode(r);
   }
 
   Future<dynamic> post(Uri uri, String jsonBody, {int expect = 201}) async {
+    final headers = await _headers();
     final r = await _send(
       () => _client.post(
         uri,
-        headers: {..._headers, 'Content-Type': 'application/json'},
+        headers: {...headers, 'Content-Type': 'application/json'},
         body: jsonBody,
       ),
     );
