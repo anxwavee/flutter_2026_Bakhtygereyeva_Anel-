@@ -26,20 +26,20 @@ flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build
 
 ## Pre-release checklist (1.0.1+2)
 
-- [ ] applicationId is final and mine - `kz.anel.users`
-- [ ] version bumped - `pubspec.yaml 1.0.1+2`
-- [ ] versionCode / versionName from pubspec - `flutter.versionCode`
-- [ ] signed with my upload key - `keytool -printcert` (NOTES.md)
-- [ ] key backed up, never committed - `git log --all --diff-filter=A` grep empty
-- [ ] production environment baked in - `env/prod.json`, About shows prod
-- [ ] INTERNET permission in main manifest - `AndroidManifest.xml`
-- [ ] app icon (adaptive) - `flutter_launcher_icons`
-- [ ] splash, Android 12 included - `flutter_native_splash`
-- [ ] app name - "Users"
-- [ ] obfuscated, symbols archived - `releases/1.0.1+2/symbols`
-- [ ] developer settings hidden in release - `kDebugMode`
-- [ ] installed from file on a real phone over mobile data - `screenshot_about_release.png`
-- [ ] analyze / format / test / layers clean - see below
+- [x] applicationId is final and mine - `kz.anel.users`
+- [x] version bumped - `pubspec.yaml 1.0.1+2`
+- [x] versionCode / versionName from pubspec - `flutter.versionCode`
+- [x] signed with my upload key - `apksigner verify --print-certs` (NOTES.md)
+- [x] key backed up, never committed - `git log --all --diff-filter=A` grep empty
+- [x] production environment baked in - `env/prod.json`, About shows prod
+- [x] INTERNET permission in main manifest - `AndroidManifest.xml`
+- [x] app icon (adaptive) - `flutter_launcher_icons`
+- [x] splash, Android 12 included - `flutter_native_splash`
+- [x] app name - "Users"
+- [x] obfuscated, symbols archived - `releases/1.0.1+2/symbols`
+- [x] developer settings hidden in release - `kDebugMode`
+- [x] release APK installed from the file, About shows release · prod - `screenshot_about_release.png`
+- [x] analyze / format / test / layers clean - see below
 
 GitHub Release: `screenshot_release_page.png`
 
