@@ -37,7 +37,6 @@ void main() {
     expect(repo.getById(1), throwsA(isA<NoConnectionException>()));
   });
 
-  // Level 5: the server breaks the contract → the repository maps it.
   test('lat as a number → BadResponseException', () {
     final bad = jsonDecode(user1Json) as Map<String, dynamic>;
     (bad['address'] as Map<String, dynamic>)['geo'] = {

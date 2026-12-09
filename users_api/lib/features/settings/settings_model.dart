@@ -46,4 +46,7 @@ class SettingsModel extends ChangeNotifier {
       await _prefs.setString(PrefKeys.avatarPath, path);
     }
   }
+
+  Future<void> setDevHost(String host) =>
+      _prefs.setString(PrefKeys.devHost, host);
 }

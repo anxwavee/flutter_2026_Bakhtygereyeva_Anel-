@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/env.dart';
+import '../about/about_screen.dart';
 import '../auth/auth_model.dart';
 import '../profile/profile_screen.dart';
 import '../users/users_model.dart';
@@ -48,6 +51,21 @@ class SettingsScreen extends StatelessWidget {
           CityFilter(cities: cities, current: current, onChanged: s.setCity),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
+          ),
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.developer_mode),
+              title: const Text('Developer: API host'),
+              subtitle: const Text('Applied after restart'),
+              onTap: () => _pickHost(context),
+            ),
+          ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Sign out'),
             onTap: () async {
@@ -59,5 +77,24 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _pickHost(BuildContext context) async {
+    final settings = context.read<SettingsModel>();
+    const hosts = [Env.host, '10.0.2.2:8080', 'example.invalid'];
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('API host'),
+        children: [
+          for (final h in hosts.toSet())
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, h),
+              child: Text(h),
+            ),
+        ],
+      ),
+    );
+    if (picked != null) await settings.setDevHost(picked);
   }
 }

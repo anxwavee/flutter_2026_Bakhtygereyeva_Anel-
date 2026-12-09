@@ -1,16 +1,18 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
+import 'core/env.dart';
 import 'core/storage/pref_keys.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
-// import 'features/users/fake_user_repository.dart';
 import 'features/settings/settings_model.dart';
+import 'features/users/fake_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -32,9 +34,14 @@ Future<void> main() async {
   }
   final signedIn = await store.readToken() != null;
 
-  final api = ApiClient(store);
-  final UserRepository repo = HttpUserRepository(api, const UsersCache());
-  // final UserRepository repo = FakeUserRepository();
+  final devHost = kDebugMode ? await prefs.getString(PrefKeys.devHost) : null;
+
+  final UserRepository repo = Env.useFakes
+      ? FakeUserRepository()
+      : HttpUserRepository(
+          ApiClient(store, host: devHost ?? Env.host),
+          const UsersCache(),
+        );
 
   runApp(
     MultiProvider(
@@ -68,7 +75,7 @@ class App extends StatelessWidget {
     final signedIn = context.watch<AuthModel>().signedIn;
 
     return MaterialApp(
-      title: 'Users API',
+      title: 'Users',
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
       darkTheme: ThemeData(
